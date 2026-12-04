@@ -2,7 +2,7 @@
   "name": "kat-comment-studio",
   "displayName": "KAT Comment Studio",
   "description": "XML documentation comment rendering, reflow, code anchors, and link navigation for VS Code",
-  "version": "1.0.14",
+  "version": "1.0.15",
   "publisher": "conduent-kat-team",
   "author": {
     "name": "Terry Aney",
@@ -601,6 +601,7 @@
     "watch": "tsc -watch -p ./",
     "test": "vitest run",
     "test:watch": "vitest",
+    "test:integration": "powershell -NoProfile -ExecutionPolicy Bypass -File ./scripts/test-navigation.ps1",
     "package": "powershell -NoProfile -ExecutionPolicy Bypass -File ./scripts/release.ps1"
   },
   "devDependencies": {

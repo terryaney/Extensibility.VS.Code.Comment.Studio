@@ -35,17 +35,8 @@ export class CommentFoldingProvider implements vscode.FoldingRangeProvider {
   }
 }
 
-/**
- * Runs a fold/unfold operation without letting the editor scroll.
- *
- * VS Code's `editor.fold` / `editor.unfold` commands reveal the lines named in
- * `selectionLines`, so folding a block that sits above the viewport yanks the
- * editor up to it — usually to the first comment block in the file, which reads
- * as "the editor jumped to the top". Restoring `selections` alone does not undo
- * that, because scroll position is tracked separately.
- *
- * Snapshots the top visible line and the selections, then restores both.
- */
+// Folding reveals the current caret, which may be off-screen after scrolling.
+// Use this only for a settled editor, not while opening a navigation target.
 export async function preserveViewport(
   editor: vscode.TextEditor,
   operation: () => Thenable<unknown>,
@@ -66,11 +57,8 @@ export async function preserveViewport(
   );
 }
 
-/**
- * Folds all doc comment blocks in the given editor.
- * Uses the editor.fold command with specific line numbers.
- */
-export async function foldAllDocComments(editor: vscode.TextEditor): Promise<void> {
+// File-open callers must not restore a viewport captured before VS Code applies the navigation target.
+export async function foldAllDocComments(editor: vscode.TextEditor, keepViewport = true): Promise<void> {
   const lines = editor.document.getText().split(/\r?\n/);
   const blocks = getCachedCommentBlocks(
     editor.document.uri.toString(),
@@ -92,10 +80,11 @@ export async function foldAllDocComments(editor: vscode.TextEditor): Promise<voi
     return;
   }
 
-  await preserveViewport(editor, () => vscode.commands.executeCommand('editor.fold', {
+  const fold = () => vscode.commands.executeCommand('editor.fold', {
     selectionLines: foldLines,
     levels: 1,
-  }));
+  });
+  await (keepViewport ? preserveViewport(editor, fold) : fold());
 }
 
 /**

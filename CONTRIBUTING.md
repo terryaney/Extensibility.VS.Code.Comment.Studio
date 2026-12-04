@@ -27,6 +27,7 @@ npm install
 | `npm run watch` | Incremental compile in watch mode |
 | `npm test` | Run the Vitest suite once |
 | `npm run test:watch` | Tests in watch mode |
+| `npm run test:integration` | Compile and run navigation regressions in an isolated VS Code host |
 | `npm run package` | Bump the patch version, compile, and write a `.vsix` |
 
 ## Running and debugging
@@ -44,13 +45,30 @@ Two tasks are defined in `.vscode/tasks.json`:
 
 ## Tests
 
-Tests live in `test/` and use [Vitest](https://vitest.dev/). They are pure unit
-tests — no VS Code host required, so the suite runs in a couple of seconds.
+Unit tests live in `test/unit/` and use [Vitest](https://vitest.dev/). They need
+no VS Code host, so the suite runs in a couple of seconds.
 
 Anything that imports `vscode` cannot be unit tested. Keep logic in modules that
 take plain values and keep the VS Code API at the edges; that is why anchor
 matching, comment scanning, parsing and reflow are all separate from their
 providers.
+
+The navigation regression runs inside an isolated VS Code Extension Development
+Host. From PowerShell at the repository root:
+
+```powershell
+npm run test:integration
+```
+
+The runner finds the Windows VS Code executable through `code` on PATH and uses
+`.vscode-test\navigation-user-data` instead of your normal profile. For another
+installation, run `scripts\test-navigation.ps1 -CodeExecutablePath <path>`.
+
+It invokes the F12 command with a deterministic C# definition provider, holds
+folding until the target is selected, then checks that the caret and viewport
+stay at the definition and comments have the expected fold state. It covers
+rendering on and both collapse-on-open settings with rendering off. It does not
+require a C# language server or access to an application repository.
 
 ## Packaging a release
 
@@ -96,7 +114,7 @@ src/
   rendering/          CodeLens provider, decoration manager, prefix highlighter
   services/           editorconfig service
 docs/                 the documentation site
-test/                 Vitest unit tests
+test/                 Vitest unit tests and VS Code integration tests
 out/                  compiled output (git-ignored)
 ```
 

@@ -181,6 +181,8 @@ export class DecorationManager implements vscode.Disposable {
 
   updateDecorations(editor: vscode.TextEditor): void {
     if (!this.config.xmlCommentRendering) {
+      this.clearDecorations(editor);
+      return;
     }
 
     const docKey = editor.document.uri.toString();
@@ -209,7 +211,7 @@ export class DecorationManager implements vscode.Disposable {
     // Auto-fold on first visit in on mode
     if (!this.autoFoldedEditors.has(docKey)) {
       this.autoFoldedEditors.add(docKey);
-      foldAllDocComments(editor);
+      foldAllDocComments(editor, false);
       this.markAllBlocksFolded(editor);
     }
 

@@ -24,6 +24,7 @@ npm install</code></pre>
 		<tr><td><code>npm run watch</code></td><td>Incremental compile in watch mode</td></tr>
 		<tr><td><code>npm test</code></td><td>Run the Vitest suite once</td></tr>
 		<tr><td><code>npm run test:watch</code></td><td>Tests in watch mode</td></tr>
+		<tr><td><code>npm run test:integration</code></td><td>Compile and run navigation regressions in an isolated VS Code host</td></tr>
 		<tr><td><code>npm run package</code></td><td>Bump the patch version, compile, and write a <code>.vsix</code></td></tr>
 	</tbody>
 </table>
@@ -37,13 +38,17 @@ npm install</code></pre>
 
 <h2>Tests</h2>
 
-<p>Tests live in <code>test/</code> and use <a href="https://vitest.dev/" target="_blank" rel="noopener">Vitest</a>. They are pure unit tests — no VS Code host is needed, so they run in a second or two.</p>
+<p>Unit tests live in <code>test/unit/</code> and use <a href="https://vitest.dev/" target="_blank" rel="noopener">Vitest</a>. They need no VS Code host, so they run in a second or two.</p>
 
 <div class="ks-note">
 	<strong>Nothing that imports <code>vscode</code> is unit-testable.</strong>
 	Keep logic in modules that take plain values, and keep the VS Code API at the edges. That is why the anchor
 	matching, comment scanning, parsing and reflow engines are all separate from their providers.
 </div>
+
+<p>Run <code>npm run test:integration</code> from PowerShell to check F12 navigation in an isolated VS Code Extension Development Host. The runner finds the Windows executable through <code>code</code> on PATH and uses <code>.vscode-test\navigation-user-data</code> instead of your normal profile. For another installation, run <code>scripts\test-navigation.ps1 -CodeExecutablePath &lt;path&gt;</code>.</p>
+
+<p>The integration test uses a deterministic C# definition provider and delays folding until F12 has selected its target. It checks that the caret and viewport stay at the definition and comments have the expected fold state, with rendering on and both collapse-on-open settings with rendering off. It does not require a C# language server or access to an application repository.</p>
 
 <h2>Packaging a release</h2>
 
@@ -81,7 +86,7 @@ npm install</code></pre>
   rendering/          CodeLens provider, decoration manager, prefix highlighter
   services/           editorconfig service
 docs/                 this documentation site
-test/                 Vitest unit tests
+test/                 Vitest unit tests and VS Code integration tests
 out/                  compiled output (git-ignored)</code></pre>
 
 <h2>The documentation site</h2>

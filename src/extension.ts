@@ -305,7 +305,7 @@ export function activate(context: vscode.ExtensionContext): void {
         // Collapse by default on file open
         const currentConfig = getConfiguration();
         if (currentConfig.collapseXmlWhenRenderingOff && !currentConfig.xmlCommentRendering) {
-          foldAllDocComments(editor);
+          foldAllDocComments(editor, false);
         }
       }
 
